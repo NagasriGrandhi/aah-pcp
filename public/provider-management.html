@@ -1,0 +1,1017 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Provider Management</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(to bottom right, #f8fafc, #f1f5f9);
+            min-height: 100vh;
+            color: #1e293b;
+            padding: 24px;
+        }
+
+        .dark body {
+            background: linear-gradient(to bottom right, #0f172a, #1e1b4b);
+            color: #f1f5f9;
+        }
+
+        .container {
+            max-width: 1280px;
+            margin: 0 auto;
+        }
+
+        /* Header */
+        .header {
+            margin-bottom: 32px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .header-icon {
+            background: #3b82f6;
+            color: white;
+            padding: 12px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .header-icon svg {
+            width: 24px;
+            height: 24px;
+        }
+
+        .header-content h1 {
+            font-size: 30px;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .header-content p {
+            color: #64748b;
+            font-size: 14px;
+        }
+
+        /* Search Section */
+        .search-section {
+            background: white;
+            border-radius: 8px;
+            border: 1px solid #e2e8f0;
+            padding: 24px;
+            margin-bottom: 24px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+
+        .search-section h2 {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 16px;
+            color: #1e293b;
+        }
+
+        .search-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-bottom: 16px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .form-group label {
+            font-size: 14px;
+            font-weight: 500;
+            margin-bottom: 8px;
+            color: #64748b;
+        }
+
+        .form-group input {
+            padding: 10px 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            font-size: 14px;
+            font-family: inherit;
+            background: white;
+            color: #1e293b;
+            transition: outline-color 0.2s;
+        }
+
+        .form-group input:focus {
+            outline: 2px solid #3b82f6;
+            outline-offset: 2px;
+        }
+
+        .search-actions {
+            display: flex;
+            justify-content: flex-end;
+        }
+
+        .btn {
+            padding: 10px 16px;
+            border: none;
+            border-radius: 6px;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-family: inherit;
+        }
+
+        .btn-primary {
+            background: #3b82f6;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #2563eb;
+        }
+
+        .btn-primary:disabled {
+            background: #93c5fd;
+            cursor: not-allowed;
+        }
+
+        .btn-secondary {
+            background: white;
+            color: #1e293b;
+            border: 1px solid #cbd5e1;
+        }
+
+        .btn-secondary:hover {
+            background: #f8fafc;
+        }
+
+        .btn-orange {
+            background: #f97316;
+            color: white;
+        }
+
+        .btn-orange:hover {
+            background: #ea580c;
+        }
+
+        /* Main Grid */
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr 3fr;
+            gap: 24px;
+        }
+
+        @media (max-width: 1024px) {
+            .main-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Sidebar */
+        .sidebar {
+            background: white;
+            border-radius: 8px;
+            border: 1px solid #e2e8f0;
+            padding: 16px;
+            height: fit-content;
+            position: sticky;
+            top: 24px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+
+        .sidebar h2 {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 16px;
+            color: #1e293b;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .provider-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            max-height: calc(100vh - 300px);
+            overflow-y: auto;
+        }
+
+        .provider-btn {
+            text-align: left;
+            padding: 12px;
+            border-radius: 6px;
+            border: none;
+            cursor: pointer;
+            background: #f1f5f9;
+            color: #1e293b;
+            transition: all 0.2s;
+            font-family: inherit;
+            font-size: 14px;
+        }
+
+        .provider-btn:hover {
+            background: #e2e8f0;
+        }
+
+        .provider-btn.active {
+            background: #3b82f6;
+            color: white;
+        }
+
+        .provider-name {
+            font-weight: 500;
+            margin-bottom: 4px;
+            display: block;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .provider-meta {
+            font-size: 12px;
+            opacity: 0.8;
+            display: block;
+        }
+
+        /* Members Section */
+        .members-section {
+            background: white;
+            border-radius: 8px;
+            border: 1px solid #e2e8f0;
+            padding: 24px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+
+        .members-header {
+            margin-bottom: 24px;
+        }
+
+        .members-header h2 {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+
+        .members-header p {
+            color: #64748b;
+            font-size: 14px;
+        }
+
+        .members-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .members-table thead {
+            border-bottom: 1px solid #e2e8f0;
+        }
+
+        .members-table th {
+            text-align: left;
+            padding: 12px 16px;
+            font-size: 14px;
+            font-weight: 600;
+            color: #1e293b;
+        }
+
+        .members-table td {
+            padding: 12px 16px;
+            font-size: 14px;
+            border-bottom: 1px solid #f1f5f9;
+        }
+
+        .members-table tbody tr:hover {
+            background: #f8fafc;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+
+        .status-active {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .status-pending {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .status-inactive {
+            background: #f3f4f6;
+            color: #374151;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 32px;
+            color: #64748b;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 8px;
+            max-width: 600px;
+            width: 90%;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 25px rgba(0, 0, 0, 0.15);
+        }
+
+        .modal-header {
+            border-bottom: 1px solid #e2e8f0;
+            padding: 20px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .modal-header h3 {
+            font-size: 20px;
+            font-weight: 700;
+            color: #1e293b;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: #64748b;
+            font-size: 20px;
+            padding: 0;
+            width: 24px;
+            height: 24px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-body {
+            padding: 24px;
+        }
+
+        .info-box {
+            background: #eff6ff;
+            border: 1px solid #bfdbfe;
+            border-radius: 8px;
+            padding: 16px;
+            margin-bottom: 24px;
+        }
+
+        .info-box h4 {
+            font-weight: 600;
+            margin-bottom: 12px;
+            color: #1e293b;
+        }
+
+        .info-item {
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        .info-label {
+            color: #64748b;
+            font-size: 13px;
+        }
+
+        .info-value {
+            color: #1e293b;
+            font-weight: 500;
+            margin-top: 2px;
+        }
+
+        .provider-selector {
+            margin-bottom: 24px;
+        }
+
+        .provider-selector h4 {
+            font-weight: 600;
+            margin-bottom: 12px;
+            color: #1e293b;
+        }
+
+        .selected-provider {
+            background: #f8fafc;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            padding: 12px;
+            margin-bottom: 12px;
+        }
+
+        .selected-provider-name {
+            font-weight: 500;
+            color: #1e293b;
+        }
+
+        .selected-provider-meta {
+            font-size: 13px;
+            color: #64748b;
+            margin-top: 4px;
+        }
+
+        .provider-list-scroll {
+            max-height: 300px;
+            overflow-y: auto;
+            border: 1px solid #e2e8f0;
+            border-radius: 6px;
+        }
+
+        .provider-option {
+            padding: 12px;
+            border-bottom: 1px solid #f1f5f9;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .provider-option:last-child {
+            border-bottom: none;
+        }
+
+        .provider-option:hover {
+            background: #f8fafc;
+        }
+
+        .provider-option-name {
+            font-weight: 500;
+            color: #1e293b;
+        }
+
+        .provider-option-meta {
+            font-size: 13px;
+            color: #64748b;
+            margin-top: 4px;
+        }
+
+        .reason-textarea {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            font-size: 14px;
+            font-family: inherit;
+            resize: none;
+            min-height: 100px;
+            margin-bottom: 16px;
+        }
+
+        .reason-textarea:focus {
+            outline: 2px solid #3b82f6;
+            outline-offset: 2px;
+        }
+
+        .modal-footer {
+            border-top: 1px solid #e2e8f0;
+            padding: 16px 24px;
+            display: flex;
+            gap: 12px;
+            justify-content: flex-end;
+        }
+
+        .btn-small {
+            padding: 8px 16px;
+            font-size: 14px;
+        }
+
+        /* Icon */
+        svg {
+            stroke: currentColor;
+            stroke-width: 2;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            fill: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <div class="header-icon">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+                    <rect x="3" y="3" width="7" height="7"></rect>
+                    <rect x="14" y="3" width="7" height="7"></rect>
+                    <rect x="14" y="14" width="7" height="7"></rect>
+                    <rect x="3" y="14" width="7" height="7"></rect>
+                </svg>
+            </div>
+            <div class="header-content">
+                <h1>Provider Management</h1>
+                <p>Manage providers and assign members across teams</p>
+            </div>
+        </div>
+
+        <!-- Search Section -->
+        <div class="search-section">
+            <h2>Search Providers</h2>
+            <div class="search-grid">
+                <div class="form-group">
+                    <label for="firstName">First Name</label>
+                    <input type="text" id="firstName" placeholder="">
+                </div>
+                <div class="form-group">
+                    <label for="lastName">Last Name</label>
+                    <input type="text" id="lastName" placeholder="">
+                </div>
+                <div class="form-group">
+                    <label for="npi">NPI</label>
+                    <input type="text" id="npi" placeholder="">
+                </div>
+            </div>
+            <div class="search-actions">
+                <button class="btn btn-primary" id="searchBtn">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" style="width: 16px; height: 16px;">
+                        <circle cx="11" cy="11" r="8"></circle>
+                        <path d="m21 21-4.35-4.35"></path>
+                    </svg>
+                    Search
+                </button>
+            </div>
+        </div>
+
+        <!-- Main Content Grid -->
+        <div class="main-grid">
+            <!-- Sidebar -->
+            <div class="sidebar">
+                <h2>
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" style="width: 16px; height: 16px;">
+                        <rect x="3" y="3" width="7" height="7"></rect>
+                        <rect x="14" y="3" width="7" height="7"></rect>
+                        <rect x="14" y="14" width="7" height="7"></rect>
+                        <rect x="3" y="14" width="7" height="7"></rect>
+                    </svg>
+                    Providers (<span id="providerCount">0</span>)
+                </h2>
+                <div class="provider-list" id="providerList"></div>
+            </div>
+
+            <!-- Members Section -->
+            <div class="members-section">
+                <div class="members-header">
+                    <h2 id="membersSectionTitle">Members for: Select a Provider</h2>
+                    <p id="memberCount">0 members</p>
+                </div>
+                <table class="members-table" id="membersTable">
+                    <thead>
+                        <tr>
+                            <th>Member ID</th>
+                            <th>Name</th>
+                            <th>Status</th>
+                            <th style="text-align: right;">Action</th>
+                        </tr>
+                    </thead>
+                    <tbody id="membersTableBody">
+                        <tr>
+                            <td colspan="4" class="empty-state">Select a provider to view members</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Reassignment Modal -->
+    <div class="modal" id="reassignmentModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Reassign Member to Provider</h3>
+                <button class="modal-close" id="modalCloseBtn">&times;</button>
+            </div>
+            <div class="modal-body">
+                <!-- Selected Member Info -->
+                <div class="info-box">
+                    <h4>Selected Member</h4>
+                    <div class="info-item">
+                        <div class="info-label">Member</div>
+                        <div class="info-value" id="selectedMemberName">-</div>
+                    </div>
+                    <div class="info-item" style="margin-top: 12px;">
+                        <div class="info-label">Current Provider</div>
+                        <div class="info-value" id="currentProviderName">-</div>
+                    </div>
+                </div>
+
+                <!-- Target Provider Selection -->
+                <div class="provider-selector" id="targetProviderSelector">
+                    <h4>Target Provider</h4>
+                    <div class="provider-list-scroll" id="targetProviderList"></div>
+                </div>
+
+                <!-- Reason for Reassignment -->
+                <div>
+                    <h4 style="font-weight: 600; margin-bottom: 12px; color: #1e293b;">Reason for Reassignment</h4>
+                    <textarea class="reason-textarea" id="reassignmentReason" placeholder="Enter optional note..."></textarea>
+                </div>
+
+                <!-- Confirmation Message -->
+                <div style="font-size: 13px; color: #64748b; margin-bottom: 16px;">
+                    <span id="confirmationMessage"></span>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary btn-small" id="backBtn">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" style="width: 16px; height: 16px;">
+                        <path d="M15 18l-6-6 6-6"></path>
+                    </svg>
+                    Back
+                </button>
+                <button class="btn btn-orange btn-small" id="confirmBtn" disabled>
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" style="width: 16px; height: 16px;">
+                        <polyline points="20 6 9 17 4 12"></polyline>
+                    </svg>
+                    Confirm Reassignment
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Mock Data
+        const mockProviders = [
+            {
+                id: "1",
+                name: "Dr. Alicia Ramos",
+                specialty: "Primary Care",
+                location: "Boston, MA",
+                npi: "1423567890",
+                memberCount: 8
+            },
+            {
+                id: "2",
+                name: "Dr. Marco Chen",
+                specialty: "Cardiology",
+                location: "Cambridge, MA",
+                npi: "1987654321",
+                memberCount: 5
+            },
+            {
+                id: "3",
+                name: "Dr. Priya Shah",
+                specialty: "Dermatology",
+                location: "Somerville, MA",
+                npi: "1678902345",
+                memberCount: 6
+            },
+            {
+                id: "4",
+                name: "Dr. Ethan Brooks",
+                specialty: "Pediatrics",
+                location: "Newton, MA",
+                npi: "1056789234",
+                memberCount: 7
+            },
+            {
+                id: "5",
+                name: "Dr. Sofia Martinez",
+                specialty: "Oncology",
+                location: "Boston, MA",
+                npi: "1123456789",
+                memberCount: 4
+            },
+            {
+                id: "6",
+                name: "Dr. Liam O'Neill",
+                specialty: "Orthopedics",
+                location: "Quincy, MA",
+                npi: "1765432198",
+                memberCount: 5
+            },
+            {
+                id: "7",
+                name: "Dr. Naomi Park",
+                specialty: "Endocrinology",
+                location: "Boston, MA",
+                npi: "1456789023",
+                memberCount: 3
+            },
+            {
+                id: "8",
+                name: "Dr. Omar Farouk",
+                specialty: "Psychiatry",
+                location: "Cambridge, MA",
+                npi: "1543298765",
+                memberCount: 6
+            }
+        ];
+
+        const mockMembers = {
+            "1": [
+                { id: "m1", memberId: "M-104582", name: "James Carter", status: "Active", providerId: "1" },
+                { id: "m2", memberId: "M-104739", name: "Ava Johnson", status: "Active", providerId: "1" },
+                { id: "m3", memberId: "M-103214", name: "Lucas Nguyen", status: "Pending", providerId: "1" },
+                { id: "m4", memberId: "M-102908", name: "Sophia Patel", status: "Active", providerId: "1" },
+                { id: "m5", memberId: "M-100567", name: "Michael Brown", status: "Inactive", providerId: "1" },
+                { id: "m6", memberId: "M-101234", name: "Emily Davis", status: "Active", providerId: "1" },
+                { id: "m7", memberId: "M-102891", name: "David Wilson", status: "Active", providerId: "1" },
+                { id: "m8", memberId: "M-103456", name: "Isabella Martinez", status: "Pending", providerId: "1" }
+            ],
+            "2": [
+                { id: "m9", memberId: "M-104001", name: "Daniel Lee", status: "Active", providerId: "2" },
+                { id: "m10", memberId: "M-104567", name: "Olivia Garcia", status: "Active", providerId: "2" },
+                { id: "m11", memberId: "M-105012", name: "Henry Taylor", status: "Inactive", providerId: "2" },
+                { id: "m12", memberId: "M-105234", name: "Charlotte Anderson", status: "Active", providerId: "2" },
+                { id: "m13", memberId: "M-105789", name: "Benjamin Thomas", status: "Active", providerId: "2" }
+            ],
+            "3": [],
+            "4": [],
+            "5": [],
+            "6": [],
+            "7": [],
+            "8": []
+        };
+
+        // State
+        let state = {
+            providers: mockProviders,
+            allProviders: mockProviders,
+            selectedProviderId: "1",
+            selectedMember: null,
+            selectedTargetProvider: null,
+            members: mockMembers
+        };
+
+        // DOM Elements
+        const searchBtn = document.getElementById("searchBtn");
+        const firstNameInput = document.getElementById("firstName");
+        const lastNameInput = document.getElementById("lastName");
+        const npiInput = document.getElementById("npi");
+        const providerList = document.getElementById("providerList");
+        const providerCount = document.getElementById("providerCount");
+        const membersSectionTitle = document.getElementById("membersSectionTitle");
+        const memberCountText = document.getElementById("memberCount");
+        const membersTableBody = document.getElementById("membersTableBody");
+        const reassignmentModal = document.getElementById("reassignmentModal");
+        const modalCloseBtn = document.getElementById("modalCloseBtn");
+        const backBtn = document.getElementById("backBtn");
+        const confirmBtn = document.getElementById("confirmBtn");
+        const targetProviderList = document.getElementById("targetProviderList");
+        const reassignmentReason = document.getElementById("reassignmentReason");
+        const confirmationMessage = document.getElementById("confirmationMessage");
+
+        // Initialize
+        function init() {
+            renderProviders();
+            renderMembers();
+            setupEventListeners();
+        }
+
+        function setupEventListeners() {
+            searchBtn.addEventListener("click", handleSearch);
+            firstNameInput.addEventListener("keypress", (e) => e.key === "Enter" && handleSearch());
+            lastNameInput.addEventListener("keypress", (e) => e.key === "Enter" && handleSearch());
+            npiInput.addEventListener("keypress", (e) => e.key === "Enter" && handleSearch());
+
+            modalCloseBtn.addEventListener("click", closeModal);
+            backBtn.addEventListener("click", closeModal);
+            confirmBtn.addEventListener("click", handleConfirmReassignment);
+
+            targetProviderList.addEventListener("click", handleTargetProviderSelect);
+        }
+
+        function handleSearch() {
+            const firstName = firstNameInput.value.toLowerCase();
+            const lastName = lastNameInput.value.toLowerCase();
+            const npi = npiInput.value.toLowerCase();
+
+            state.providers = state.allProviders.filter(provider => {
+                const name = provider.name.toLowerCase();
+                const npiMatch = provider.npi.toLowerCase();
+
+                const firstNameMatch = !firstName || name.includes(firstName);
+                const lastNameMatch = !lastName || name.includes(lastName);
+                const npiCheck = !npi || npiMatch.includes(npi);
+
+                return firstNameMatch && lastNameMatch && npiCheck;
+            });
+
+            if (state.providers.length > 0 && !state.providers.find(p => p.id === state.selectedProviderId)) {
+                state.selectedProviderId = state.providers[0].id;
+            }
+
+            renderProviders();
+            renderMembers();
+        }
+
+        function renderProviders() {
+            providerList.innerHTML = "";
+            providerCount.textContent = state.providers.length;
+
+            state.providers.forEach(provider => {
+                const btn = document.createElement("button");
+                btn.className = `provider-btn ${provider.id === state.selectedProviderId ? "active" : ""}`;
+                btn.innerHTML = `
+                    <span class="provider-name">${provider.name}</span>
+                    <span class="provider-meta">NPI: ${provider.npi}</span>
+                    <span class="provider-meta">${provider.specialty} • ${provider.location}</span>
+                `;
+                btn.addEventListener("click", () => selectProvider(provider.id));
+                providerList.appendChild(btn);
+            });
+        }
+
+        function selectProvider(providerId) {
+            state.selectedProviderId = providerId;
+            state.selectedMember = null;
+            state.selectedTargetProvider = null;
+            renderProviders();
+            renderMembers();
+        }
+
+        function renderMembers() {
+            const selectedProvider = state.providers.find(p => p.id === state.selectedProviderId);
+            if (!selectedProvider) return;
+
+            membersSectionTitle.textContent = `Members for: ${selectedProvider.name}`;
+            const members = state.members[state.selectedProviderId] || [];
+            memberCountText.textContent = `${members.length} members`;
+
+            membersTableBody.innerHTML = "";
+
+            if (members.length === 0) {
+                const row = document.createElement("tr");
+                row.innerHTML = '<td colspan="4" class="empty-state">No members for this provider</td>';
+                membersTableBody.appendChild(row);
+                return;
+            }
+
+            members.forEach(member => {
+                const row = document.createElement("tr");
+                const statusClass = `status-${member.status.toLowerCase()}`;
+                row.innerHTML = `
+                    <td>${member.memberId}</td>
+                    <td>${member.name}</td>
+                    <td><span class="status-badge ${statusClass}">${member.status}</span></td>
+                    <td style="text-align: right;">
+                        <button class="btn btn-orange btn-small" data-member-id="${member.id}" onclick="openReassignmentModal(event)">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" style="width: 16px; height: 16px;">
+                                <path d="M5 12h14M12 5l7 7-7 7"></path>
+                            </svg>
+                            Reassign
+                        </button>
+                    </td>
+                `;
+                membersTableBody.appendChild(row);
+            });
+        }
+
+        function openReassignmentModal(event) {
+            const memberId = event.target.closest("button").dataset.memberId;
+            const selectedProvider = state.providers.find(p => p.id === state.selectedProviderId);
+            const members = state.members[state.selectedProviderId] || [];
+            const member = members.find(m => m.id === memberId);
+
+            if (!member || !selectedProvider) return;
+
+            state.selectedMember = member;
+            state.selectedTargetProvider = null;
+
+            document.getElementById("selectedMemberName").textContent = `${member.name} • ${member.memberId}`;
+            document.getElementById("currentProviderName").textContent = `${selectedProvider.name} (NPI ${selectedProvider.npi})`;
+            reassignmentReason.value = "";
+            confirmBtn.disabled = true;
+            confirmationMessage.textContent = "";
+
+            renderTargetProviders(selectedProvider.id);
+            reassignmentModal.classList.add("active");
+        }
+
+        function renderTargetProviders(excludeProviderId) {
+            targetProviderList.innerHTML = "";
+            state.allProviders.forEach(provider => {
+                if (provider.id === excludeProviderId) return;
+
+                const div = document.createElement("div");
+                div.className = "provider-option";
+                div.dataset.providerId = provider.id;
+                div.innerHTML = `
+                    <div class="provider-option-name">${provider.name}</div>
+                    <div class="provider-option-meta">${provider.specialty} • ${provider.location}</div>
+                    <div class="provider-option-meta">NPI ${provider.npi}</div>
+                `;
+                targetProviderList.appendChild(div);
+            });
+        }
+
+        function handleTargetProviderSelect(event) {
+            const option = event.target.closest(".provider-option");
+            if (!option) return;
+
+            const providerId = option.dataset.providerId;
+            const provider = state.allProviders.find(p => p.id === providerId);
+
+            state.selectedTargetProvider = provider;
+            confirmBtn.disabled = false;
+
+            const selector = document.getElementById("targetProviderSelector");
+            selector.innerHTML = `
+                <h4>Target Provider</h4>
+                <div class="selected-provider">
+                    <div class="selected-provider-name">${provider.name}</div>
+                    <div class="selected-provider-meta">${provider.specialty} • ${provider.location}</div>
+                    <div class="selected-provider-meta">NPI ${provider.npi}</div>
+                </div>
+                <button class="btn btn-secondary btn-small" onclick="resetTargetProvider()" style="width: 100%;">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" style="width: 16px; height: 16px;">
+                        <path d="M15 18l-6-6 6-6"></path>
+                    </svg>
+                    Change Provider
+                </button>
+            `;
+
+            confirmationMessage.textContent = `You selected: ${provider.name} (NPI ${provider.npi}). Review and confirm.`;
+        }
+
+        function resetTargetProvider() {
+            state.selectedTargetProvider = null;
+            confirmBtn.disabled = true;
+            confirmationMessage.textContent = "";
+            renderTargetProviders(state.selectedProviderId);
+        }
+
+        function handleConfirmReassignment() {
+            if (!state.selectedMember || !state.selectedTargetProvider) return;
+
+            const reason = reassignmentReason.value || "No reason provided";
+
+            // Simulate API call
+            console.log("Reassigning member:", {
+                memberId: state.selectedMember.id,
+                memberName: state.selectedMember.name,
+                fromProviderId: state.selectedProviderId,
+                toProviderId: state.selectedTargetProvider.id,
+                reason: reason
+            });
+
+            // Update mock data
+            if (state.members[state.selectedProviderId]) {
+                state.members[state.selectedProviderId] = state.members[state.selectedProviderId].filter(
+                    m => m.id !== state.selectedMember.id
+                );
+            }
+
+            if (!state.members[state.selectedTargetProvider.id]) {
+                state.members[state.selectedTargetProvider.id] = [];
+            }
+
+            const updatedMember = { ...state.selectedMember, providerId: state.selectedTargetProvider.id };
+            state.members[state.selectedTargetProvider.id].push(updatedMember);
+
+            closeModal();
+            renderMembers();
+
+            // Show success message (you can add a toast notification here)
+            alert(`Successfully reassigned ${state.selectedMember.name} to ${state.selectedTargetProvider.name}`);
+        }
+
+        function closeModal() {
+            reassignmentModal.classList.remove("active");
+            state.selectedMember = null;
+            state.selectedTargetProvider = null;
+            reassignmentReason.value = "";
+            confirmBtn.disabled = true;
+        }
+
+        window.openReassignmentModal = openReassignmentModal;
+        window.resetTargetProvider = resetTargetProvider;
+
+        // Start the app
+        init();
+    </script>
+</body>
+</html>
